@@ -1,0 +1,18 @@
+{
+  "name": "detectlab-web-deploy",
+  "private": true,
+  "scripts": {
+    "test:heritage": "node test-heritage-layers.js",
+    "test:heritage:tiles": "node tools/inspect-heritage-tiles.mjs",
+    "test:heritage:live": "node tools/test-heritage-live.mjs"
+  },
+  "dependencies": {
+    "pmtiles": "4.5.0"
+  },
+  "devDependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
+    "@maplibre/maplibre-gl-style-spec": "^25.0.0",
+    "@playwright/test": "^1.66.0",
+    "pbf": "^5.2.1"
+  }
+}

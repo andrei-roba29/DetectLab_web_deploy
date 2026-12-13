@@ -9631,3 +9631,7 @@ a.dl-gmaps-directions-btn {
         line-height: 1.25;
     }
 }
+
+/* Shared Heritage: HTML hidden must win over the layer-row display rules. */
+#globalHeritageRow[hidden], #globalHeritageSubLayers > [hidden] { display: none !important; }
+#globalHeritageSubLayers { padding-left: 6px; border-left: 2px solid rgba(217,164,65,.3); }

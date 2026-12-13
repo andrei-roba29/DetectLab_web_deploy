@@ -139,9 +139,9 @@ function makeRenderer(joined) {
 }
 
 // ── Versioning: the fix must actually ship to installed PWAs ─────────
-assert(indexHtml.includes('js/globe-country-picker.js?v=20261017-outline-zoom-settle'),
+assert(indexHtml.includes('js/globe-country-picker.js?v=20261213-heritage'),
     'index.html loads the re-versioned picker');
-assert(swJs.includes("'js/globe-country-picker.js?v=20261017-outline-zoom-settle'"),
+assert(swJs.includes("'js/globe-country-picker.js?v=20261213-heritage'"),
     'sw.js precaches the re-versioned picker');
 const shellVersion = Number((swJs.match(/const CACHE_NAME = 'detectlab-v(\d+)-/) || [])[1]);
 assert(shellVersion >= 222, 'sw.js cache must be v222 or newer so the outline zoom fix ships');

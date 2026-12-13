@@ -439,95 +439,11 @@ export async function ortoResponse(request) {
     });
 }
 
-/**
- * Fund og Fortidsminder — WFS 1.0.0 → GeoJSON in EPSG:4326.
- *
- * GET /api/geo/dk-heritage?bbox=west,south,east,north       (degrees)
- *                         [&layer=fortidsminder]             (config entry)
- *                         [&maxFeatures=400]
- *
- * The bbox is converted to EPSG:25832 (the service's own grid) for the query
- * and every returned geometry is converted back, so the browser receives plain
- * WGS84 GeoJSON. Feature count is capped, the answer is cached, and the only
- * upstream that can be reached is the one in the config.
- */
-export async function heritageResponse(request) {
-    const layer = danishLayer(param(new URL(request.url).searchParams, 'layer') || 'fortidsminder');
-    if (!layer || layer.type !== 'wfs') return jsonProblem(400, 'layer_not_allowed');
-
-    const incoming = new URL(request.url).searchParams;
-    const raw = param(incoming, 'bbox');
-    const parts = String(raw).split(',').map(Number);
-    if (parts.length !== 4 || !parts.every((v) => Number.isFinite(v))) {
-        return jsonProblem(400, 'bbox_required');
-    }
-    const [w, s, e, n] = parts;
-    if (w >= e || s >= n) return jsonProblem(400, 'bbox_invalid');
-    /* Denmark plus a margin — the service is national, and this keeps the route
-     * from being used to scrape arbitrary parts of the dataset. */
-    if (w < 2 || e > 22 || s < 53 || n > 59) return jsonProblem(400, 'bbox_outside_coverage');
-
-    const style = layer.wfs || {};
-    const maxFeatures = Math.min(
-        Math.max(1, Number(param(incoming, 'maxFeatures')) || style.maxFeatures || 400),
-        style.maxFeatures || 400
-    );
-
-    const bbox25832 = bboxDegreesToEpsg25832([w, s, e, n]);
-    const upstream = new URL(layer.upstream);
-    const params = new URLSearchParams({
-        service: 'WFS',
-        version: layer.version || '1.0.0',
-        request: 'GetFeature',
-        typeName: style.typeName || layer.layers,
-        outputFormat: 'json',
-        srsName: 'EPSG:25832',
-        bbox: bbox25832.map((v) => Math.round(v * 100) / 100).join(',') + ',EPSG:25832',
-        maxFeatures: String(maxFeatures)
-    });
-    upstream.search = params.toString();
-
-    let res;
-    try {
-        res = await fetch(upstream.toString(), { headers: { Accept: 'application/json' } });
-    } catch {
-        return jsonProblem(502, 'upstream_unreachable');
-    }
-    if (!res.ok) return jsonProblem(502, 'upstream_error', { status: res.status });
-
-    let collection;
-    try {
-        collection = JSON.parse(await res.text());
-    } catch {
-        return jsonProblem(502, 'upstream_not_geojson');
-    }
-    const projected = reprojectFeatureCollection(collection);
-    projected.totalFeatures = typeof collection.totalFeatures === 'number'
-        ? collection.totalFeatures
-        : projected.features.length;
-    projected.numberReturned = projected.features.length;
-    projected.truncated = projected.totalFeatures > projected.features.length;
-    projected.layer = layer.id;
-
-    return new Response(JSON.stringify(projected), {
-        status: 200,
-        headers: {
-            'Content-Type': 'application/json; charset=utf-8',
-            /* Features change slowly (daily at most) — a short cache keeps the
-             * pan/zoom interaction cheap without ever serving stale-by-a-day
-             * data in an archaeological report. */
-            'Cache-Control': 'public, max-age=300',
-            'Netlify-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
-        }
-    });
-}
-
 /** Route table shared by the Netlify functions, the dev server and the tests. */
 export const dataforsyningenWmsResponse = dtk25Response;
 export const datafordelerWmsResponse = ortoResponse;
 
 export const ROUTES = {
     '/api/geo/dk-dtk25': dtk25Response,
-    '/api/geo/dk-orto': ortoResponse,
-    '/api/geo/dk-heritage': heritageResponse
+    '/api/geo/dk-orto': ortoResponse
 };
