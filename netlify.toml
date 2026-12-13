@@ -99,10 +99,6 @@
   to = "/.netlify/functions/dk-orto"
   status = 200
 
-[[redirects]]
-  from = "/api/geo/dk-heritage"
-  to = "/.netlify/functions/dk-heritage"
-  status = 200
 
 # ── FINLAND · same-origin proxy for the Finnish layers ─────────────────────
 # js/finland-layers.config.js defines these layers; js/finland-layers.js
@@ -119,10 +115,4 @@
 [[redirects]]
   from = "/api/geo/finland"
   to = "/.netlify/functions/finland-geo"
-  status = 200
-
-# Bounded viewport Heritage features (ASIG WFS).
-[[redirects]]
-  from = "/api/geo/asig-heritage"
-  to = "/.netlify/functions/asig-heritage"
   status = 200

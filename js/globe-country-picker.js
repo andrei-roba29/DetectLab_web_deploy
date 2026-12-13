@@ -2434,11 +2434,16 @@
             clearStoredSelection();
             unlockCountryView();
             window._detectlabSelectedCountry = null;
+            document.dispatchEvent(new CustomEvent('detectlab:country-selected', { detail: { iso: null } }));
             window._detectlabSelectedCountryName = null;
             window._detectlabCountryBounds = null;
             document.documentElement.classList.remove('country-view-2d');
             document.documentElement.classList.remove('country-selected');
             if (document.body) document.body.classList.remove('country-selected');
+        },
+        getCountryFeature: function (iso) {
+            // Use the existing unsimplified boundary, never a viewport rectangle.
+            return (G.world || []).find(function (f) { return isoOfWorldFeature(f) === iso; }) || null;
         },
         getSelection: function () {
             return hasSelection() ? { iso: window._detectlabSelectedCountry, name: window._detectlabSelectedCountryName, bbox: window._detectlabCountryBounds } : null;

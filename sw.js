@@ -924,7 +924,7 @@
 //   keep text selection, and an opt-in recovery dialog explains the WebKit
 //   Home Screen keyboard bug without clearing site/offline data.
 // v371: expanded bilingual desktop/PWA guide: 3D, LiDAR, Next-Gen and map alignment.
-const CACHE_NAME = 'detectlab-v372-apm-start-closed';
+const CACHE_NAME = 'detectlab-v374-heritage-i18n';
 // v346: PWA minimized-window drawer sits level with the "© Leafleet" tag.
 // Raster tiles explicitly downloaded by the user. This cache is separate from
 // the app shell so expiring one offline area never evicts the PWA itself.
@@ -1004,23 +1004,22 @@ const PRECACHE_URLS = [
   // js/maplibre-gl.js is precached as well: opening 3D on a cold PWA offline
   // must not depend on the network.
   'js/layer-registry.js?v=20261015-danish-layers',
-  'js/danish-layers.config.js?v=20261024-danish-heritage-proxy',
+  'js/danish-layers.config.js?v=20261213-global-heritage',
   'js/asig-albania-layers.config.js',
-  'js/asig-albania-layers.config.js?v=20261017-albania-asig',
-  'js/asig-heritage.js?v=20261026-viewport-heritage',
-  'js/asig-albania-layers.js?v=20261026-viewport-heritage',
+  'js/asig-albania-layers.config.js?v=20261213-global-heritage',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
   'js/asig-albania-layers.js',
-  'js/asig-albania-layers.js?v=20261017-albania-asig',
-  'js/asig-albania-layers.config.js?v=20261021-albania-country-group',
-  'js/asig-albania-layers.js?v=20261021-albania-country-group',
-  'js/asig-albania-layers.config.js?v=20261021-albania-only',
-  'js/asig-albania-layers.js?v=20261021-albania-only',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
+  'js/asig-albania-layers.config.js?v=20261213-global-heritage',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
+  'js/asig-albania-layers.config.js?v=20261213-global-heritage',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
   'data/asig-layers.data.js',
   'data/asig-layers.data.js?v=20261024-asig-catalogue',
-  'js/asig-albania-layers.config.js?v=20261024-asig-catalogue',
+  'js/asig-albania-layers.config.js?v=20261213-global-heritage',
   'data/asig-layers.data.js?v=20261024-asig-lidar',
-  'js/asig-albania-layers.config.js?v=20261024-asig-lidar',
-  'js/asig-albania-layers.js?v=20261024-asig-catalogue',
+  'js/asig-albania-layers.config.js?v=20261213-global-heritage',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
   'js/layer-registry.js?v=20261024-asig-catalogue',
   // v265: premium UK historical maps (Ordnance Survey / Bartholomew, MapTiler).
   'js/layer-registry.js?v=20261030-walachia',
@@ -1070,7 +1069,7 @@ const PRECACHE_URLS = [
   'js/wms-health.js?v=20261101-cenagis-patience',
   'js/wms-health.js?v=20261101-supabase-provider',
   'js/finland-tm35.js?v=20261019-finland-filter',
-  'js/finland-layers.config.js?v=20261019-finland-filter',
+  'js/finland-layers.config.js?v=20261213-global-heritage',
   'js/finland-layers.js?v=20261019-finland-filter',
   'js/layer-registry.js?v=20261019-finland-filter',
   'js/layer-registry.js?v=20261021-albania-country-group',
@@ -1868,7 +1867,7 @@ const PRECACHE_URLS = [
   // map tap only queries inside Albania while a layer is really on the map.
   // Both URLs below are the live ones index.html requests.
   'js/translations.js?v=20261030-report-exclusions',
-  'js/asig-albania-layers.js?v=20261026-asig-tap-guard',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
   // v288: every free Denmark layer is restyled like the other countries'
   // rows (pill on/off switch + opacity slider), grouped as LiDAR /
   // Heritage / Historical maps (incl. DTK25) / Ortophoto; the “Base map”
@@ -1877,19 +1876,18 @@ const PRECACHE_URLS = [
   // + opacity slider rows, section headers with chevron + master switch).
   // The four URLs below are the live ones index.html requests.
   'css/styles.css?v=20261027-danish-row-style',
-  'js/danish-layers.config.js?v=20261027-danish-row-style',
+  'js/danish-layers.config.js?v=20261213-global-heritage',
   'js/danish-layers.js?v=20261027-danish-row-style',
-  'js/asig-albania-layers.js?v=20261027-albania-row-style',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
   // v293: the UK heritage registers are a free country group whose rows each
   //   carry their own switch/slider/ⓘ; the live group markup lives in
   //   index.html and the live module + stylesheet URLs are below.
   'css/styles.css?v=20261028-uk-heritage-free-sublayers',
-  'js/uk-heritage-layers.js?v=20261028-uk-heritage-free-sublayers',
   // v289: Albania's (free) Heritage block no longer leaks into the Premium
   //   tab — it is a data-category="free" transp-layer-row, the whole free
   //   country catalogue is tab-gated in CSS, and the module re-applies the
   //   current tab after every panel rebuild. The live module URL is:
-  'js/asig-albania-layers.js?v=20261027-albania-heritage-free-tab',
+  'js/asig-albania-layers.js?v=20261213-global-heritage',
   // v290: the Danish Heritage section gains the rest of the official
   //   Slots- og Kulturstyrelsen Kulturarv WMS family as sublayers — five
   //   more area views (all / administrative / heritage / protection-zone /
@@ -1897,7 +1895,7 @@ const PRECACHE_URLS = [
   //   relief raster (ten new rows from the live GetCapabilities), and a
   //   GetFeatureInfo fix so polygon/line answers open their record too.
   //   The two URLs below are the live ones index.html requests.
-  'js/danish-layers.config.js?v=20261028-kulturarv-sublayers',
+  'js/danish-layers.config.js?v=20261213-global-heritage',
   'js/danish-layers.js?v=20261028-kulturarv-sublayers',
   // v295: map gestures (zoom / pan / pinch) defrost every backdrop-filter
   //   for the gesture + settle window (body.map-gesturing, toggled by
@@ -1906,7 +1904,7 @@ const PRECACHE_URLS = [
   //   checkLayerVisibility now fails open on an unusable viewport instead
   //   of hiding every row of the layer panel. The three URLs below are the
   //   live ones index.html requests.
-  'css/styles.css?v=20261029-romania-5m',
+  'css/styles.css?v=20261213-global-heritage',
   'js/tile-perf.js?v=20261029-android-zoom-glass',
   'js/map-app.js?v=20261029-other-maps-visibility',
   'js/map-app.js?v=20261030-remove-hillshade-derivate',
@@ -1929,6 +1927,11 @@ const PRECACHE_URLS = [
   'js/map-app.js?v=20261101-ro-region-sheets',
   'js/map-app.js?v=20261101-walachia-footprint',
   'js/map-app.js?v=20261101-walachia-coverage',
+  'js/globe-country-picker.js?v=20261213-heritage',
+  'js/pmtiles.js?v=4.5.0',
+  'js/heritage-i18n.js?v=20261213-1',
+  'js/heritage-layers.js?v=20261213-2',
+  'data/iso-country-codes.json',
   'js/lidar-photo-filter.js?v=20261101-lidar-service-levels',
   'js/lidar-photo-filter.js?v=20261101-lidar-geographic-mask',
   'js/lidar-photo-filter.js?v=20261101-lidar-deep-zoom',

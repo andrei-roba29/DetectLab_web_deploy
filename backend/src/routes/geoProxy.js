@@ -1,4 +1,3 @@
-import { asigHeritageResponse } from '../lib/asig-heritage.mjs';
 /*
  * geoProxy.js — credential-adding, caching proxy for national LiDAR services.
  * ───────────────────────────────────────────────────────────────────────────
@@ -47,7 +46,6 @@ import { logger } from '../logger.js';
 import {
   dtk25Response,
   ortoResponse,
-  heritageResponse,
 } from '../lib/danish-layers.mjs';
 
 const require = createRequire(import.meta.url);
@@ -405,22 +403,7 @@ router.get('/geo/dk-orto', async (req, res) => {
   }
 });
 
-router.get('/geo/asig-heritage', async (req, res) => {
-  try {
-    return await sendWebResponse(res, await asigHeritageResponse(webRequest(req, '/api/geo/asig-heritage')));
-  } catch {
-    return res.status(502).json({ error: 'asig_wfs_unavailable' });
-  }
-});
 
-router.get('/geo/dk-heritage', async (req, res) => {
-  try {
-    return await sendWebResponse(res, await heritageResponse(webRequest(req, '/api/geo/dk-heritage')));
-  } catch (err) {
-    logger.error({ err: err?.message }, 'Fund og Fortidsminder proxy request failed');
-    return res.status(502).json({ error: 'upstream_unreachable' });
-  }
-});
 
 /* The configuration the browser needs to decide whether a Danish layer can be
  * drawn — names of the variables only, never values. */

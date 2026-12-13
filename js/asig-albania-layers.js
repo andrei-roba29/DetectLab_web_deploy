@@ -75,8 +75,6 @@
     }
 
     var LAYERS = CONFIG.enabledLayers();
-    var HERITAGE = CONFIG.heritageDef || CONFIG.byId('heritage');
-    var HERITAGE_ID = HERITAGE ? HERITAGE.id : 'heritage';
 
     var STORE_KEY = 'detectlab_albania_layers_v2';
     var GROUP_ROW_ID = 'albaniaRow';
@@ -572,11 +570,7 @@
     function info(def) {
         var title = text(def.title);
         var description = def.description || '';
-        if (def.kind === 'group') {
-            var parts = currentHeritageParts();
-            description = (def.description || '') + ' ' + words().infoParts + ' (' + parts.length + ' ' + words().parts + '): ' +
-                parts.map(function (part) { return text(part.title) + (part.name ? ' — ' + part.name : ''); }).join(' · ');
-        }
+
         description += ' ' + CONFIG.attribution + '. ' + words().licence + '.';
         if (typeof window.showLayerInfo === 'function') {
             window.showLayerInfo(title, CONFIG.attribution, description);
@@ -588,18 +582,8 @@
     }
 
     /* ═══════════════════════════════════════════════════════════════════════
-     * 4. THE PANEL — heritage toggle, search, active list, sections
+     * 4. THE PANEL — search, active list, sections
      * ═══════════════════════════════════════════════════════════════════════ */
-    /* Parts that can actually draw: a baked part with a name, plus whatever the
-     * browser resolved. The catalogue's dynamic placeholder is a rule, not a
-     * layer, and an unnamed part cannot be requested — neither is counted, so
-     * the row does not promise layers it cannot switch on. */
-    function currentHeritageParts() {
-        var baked = (HERITAGE ? HERITAGE.parts : []).filter(function (part) {
-            return !part.dynamic && part.name;
-        });
-        return baked.concat(runtime.resolver.parts || []);
-    }
 
     function sectionById(id) {
         var list = CONFIG.sections || [];
@@ -619,8 +603,7 @@
     function createRow(def) {
         var row = el('div', {
             className: 'albania-layer-row dl-sublayer-row' +
-                (def.section === 'lidar' ? ' lidar-country-row' : '') +
-                (def.kind === 'group' ? ' albania-layer-group' : ''),
+                (def.section === 'lidar' ? ' lidar-country-row' : ''),
             id: 'albaniaRow_' + def.id,
             'data-category': 'free',
             'data-albania-row': def.id
@@ -634,9 +617,7 @@
         if (row.classList) row.classList.toggle('is-active', !!runtime.active[def.id]);
         input.addEventListener('change', function () { toggle(def.id, input.checked); });
         var titleNode = el('span', { className: 'albania-layer-title', text: text(def.title) });
-        var partsNode = def.kind === 'group'
-            ? el('span', { className: 'albania-layer-parts', text: currentHeritageParts().length + ' ' + words().parts })
-            : null;
+        var partsNode = null;
         var titleWrap = el('span', {
             style: 'display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;'
         }, [titleNode, partsNode]);
@@ -845,7 +826,6 @@
     function applyPanelTab() {
         var free = currentPanelTab() === 'free';
         var nodes = [];
-        if (runtime.heritageBlock) nodes.push(runtime.heritageBlock);
         Object.keys(runtime.sectionNodes || {}).forEach(function (id) {
             var node = runtime.sectionNodes[id];
             if (node && node.wrapper) nodes.push(node.wrapper);
@@ -858,32 +838,15 @@
     function buildPanel() {
         runtime.rows = {};
         runtime.sectionNodes = {};
-        runtime.heritageBlock = null;
         var mount = document.getElementById(MOUNT_ID);
         if (mount) {
             clear(mount);
             // Sections are normal layer-list entries, not a country catalogue.
             var lidarMount = document.getElementById('albaniaLidarLayers');
             if (lidarMount) clear(lidarMount);
-            /* Heritage is ONE toggle at the top of the panel — never a group of
-             * rows and never inside a section, so its parts cannot be mistaken
-             * for layers the visitor has to switch on one by one. */
-            if (HERITAGE) {
-                /* data-category="free" + transp-layer-row is what keeps this
-                 * block in the Free tab only (see applyPanelTab above). */
-                var heritageBlock = el('div', { className: 'albania-heritage-block transp-layer-row', 'data-category': 'free' }, [
-                    el('div', { className: 'albania-heritage-caption', text: text(HERITAGE.title) }),
-                    createRow(HERITAGE),
-                    el('div', {
-                        className: 'albania-heritage-note',
-                        text: words().infoParts + ' (' + currentHeritageParts().length + ' ' + words().parts + ')'
-                    })
-                ]);
-                runtime.heritageBlock = heritageBlock;
-                mount.appendChild(heritageBlock);
-            }
+
             (CONFIG.sections || []).forEach(function (section) {
-                if (section.id === HERITAGE_ID) return;
+
                 if (section.id === 'lidar' && lidarMount) {
                     // Reuse the existing LiDAR accordion; render each source once.
                     LAYERS.filter(function (def) { return def.section === 'lidar'; })
@@ -939,16 +902,7 @@
         LAYERS.forEach(function (def) {
             var row = runtime.rows[def.id];
             if (!row) return;
-            /* The Heritage toggle is searchable by EVERY part, so
-             * “zonat_mbrojtura” or “arkeologjike” finds it even though the
-             * parts are never rows of their own. */
-            var heritageText = def.kind === 'group'
-                ? ' heritage archaeolog archeolog arkeolog ' + currentHeritageParts().map(function (part) {
-                    return text(part.title) + ' ' + (part.name || '');
-                }).join(' ')
-                : '';
-            var haystack = fold(text(def.title) + ' ' + def.title.en + ' ' + (def.name || '') + ' ' +
-                heritageText);
+            var haystack = fold(text(def.title) + ' ' + def.title.en + ' ' + (def.name || ''));
             matched[def.id] = !query || haystack.indexOf(query) !== -1;
             if (row.row.style) row.row.style.display = matched[def.id] ? '' : 'none';
             if (matched[def.id]) visible += 1;
@@ -956,10 +910,7 @@
         (CONFIG.sections || []).forEach(function (section) {
             var node = runtime.sectionNodes && runtime.sectionNodes[section.id];
             if (!node) return;
-            if (section.id === HERITAGE_ID) {
-                /* Heritage has no section node; it is the bare toggle above. */
-                return;
-            }
+
             var shown = LAYERS.filter(function (def) {
                 return def.section === section.id && matched[def.id];
             }).length;
@@ -967,9 +918,7 @@
             /* A search overrides the collapsed state so matches are visible. */
             if (node.body.style) node.body.style.display = (!query && runtime.collapsed[section.id]) ? 'none' : '';
         });
-        if (HERITAGE && runtime.rows[HERITAGE_ID] && !query && runtime.rows[HERITAGE_ID].row.style) {
-            runtime.rows[HERITAGE_ID].row.style.display = '';
-        }
+
         var empty = document.getElementById('albaniaSearchEmpty');
         if (query && !visible) {
             if (!empty) {
@@ -1036,7 +985,7 @@
             var item = el('div', { className: 'albania-active-item', 'data-active-id': id }, [
                 el('div', { className: 'albania-active-top' }, [
                     el('b', { text: text(def.title) }),
-                    def.kind === 'group' ? el('span', { className: 'albania-active-parts', text: currentHeritageParts().length + ' ' + words().parts }) : null,
+                    null,
                     el('button', {
                         type: 'button', className: 'albania-active-move', 'data-dir': 'up',
                         title: words().moveUp, 'aria-label': words().moveUp, text: '↑',
@@ -1169,64 +1118,8 @@
             opacity: runtime.opacity[def.id] / 100,
             overzoom: false
         };
-        if (def.id === HERITAGE_ID) {
-            // One bounded vector controller replaces N simultaneous WMS stacks.
-            if (!window.AsigHeritageLayer) {
-                setStatus(def.id, 'Heritage renderer unavailable. Reload the app.', 'error');
-                return entry;
-            }
-            var heritageLayer = new window.AsigHeritageLayer({
-                opacity: entry.opacity,
-                attribution: CONFIG.attribution,
-                parts: currentHeritageParts,
-                createFallback: function (parts, opacity, status) {
-                    var layer = new AsigWmsLayer({
-                        id: HERITAGE_ID,
-                        name: parts.filter(function (part) { return part.name && part.kind !== 'wmts'; })
-                            .map(function (part) { return part.name; }).join(','),
-                        url: CONFIG.wms.url,
-                        minZoom: 10,
-                        maxNativeZoom: 18
-                    }, {
-                        pane: PANE_ID, opacity: opacity, keepBuffer: 0,
-                        attribution: CONFIG.attribution
-                    });
-                    layer._dlDefId = 'albania.' + def.id;
-                    layer._detectlabNoGuard = true;
-                    layer.on('tileerror', function () {
-                        status('ASIG Heritage map unavailable. Try again later.', 'error');
-                    });
-                    layer.on('tileload', function () {
-                        status('Heritage · ASIG map (no feature markers).', 'info');
-                    });
-                    return layer;
-                },
-                status: function (message, kind) { setStatus(def.id, message, kind); }
-            });
-            heritageLayer._dlDefId = 'albania.' + def.id;
-            entry.parts.push({ leaf: { kind: 'heritage-vector' }, layer: heritageLayer });
-            return entry;
-        }
-        var leaves = def.kind === 'group'
-            ? currentHeritageParts().filter(function (part) {
-                /* Only WMS parts carry a map layer; the keyword rule has no
-                 * tile-only products. */
-                return part.kind !== 'wmts';
-            }).map(function (part) {
-                return {
-                    id: part.id,
-                    kind: 'wms',
-                    title: part.title,
-                    name: part.name,
-                    url: part.url,
-                    fallbackUrl: part.fallbackUrl,
-                    format: part.format,
-                    transparent: part.transparent,
-                    minZoom: def.minZoom,
-                    maxNativeZoom: def.maxNativeZoom
-                };
-            })
-            : [{
+
+        var leaves = [{
                 id: def.id,
                 kind: def.kind,
                 title: def.title,
@@ -1287,7 +1180,7 @@
         var def = CONFIG.byId(id);
         var entry = runtime.entries[id];
         if (!def || !runtime.active[id]) return;
-        if (id === HERITAGE_ID) return; // The viewport controller owns loading/error status.
+         // The viewport controller owns loading/error status.
         var parts = entry ? entry.parts : [];
         if (!parts.length) return;
         var missing = parts.filter(function (part) { return part.missingName; }).length;
@@ -1391,7 +1284,7 @@
         LAYERS.forEach(function (def) {
             if (def.kind !== 'group' && !def.name) pending = true;
         });
-        (HERITAGE ? HERITAGE.parts : []).forEach(function (part) { if (!part.name) pending = true; });
+
         return pending;
     }
 
@@ -1472,20 +1365,6 @@
             buildPanel();
             syncUI();
         }
-        /* Heritage discovered by keyword joins the group, and the group redraws
-         * if it is already on. */
-        if (runtime.resolver.parts.length) {
-            var heritageEntry = runtime.entries[HERITAGE_ID];
-            if (heritageEntry) {
-                removeEntryFromMap(heritageEntry);
-                delete runtime.entries[HERITAGE_ID];
-                if (runtime.active[HERITAGE_ID]) activate(HERITAGE);
-            }
-            var row = runtime.rows[HERITAGE_ID];
-            if (row && row.title) row.title.textContent = text(HERITAGE.title);
-            buildPanel();
-            syncUI();
-        }
         LAYERS.forEach(function (def) { refreshRowNotice(def.id); });
         renderActive();
     }
@@ -1538,20 +1417,7 @@
                         })[0];
                     if (hit) names[key] = hit.name;
                 });
-                /* Every archaeological layer the service publishes joins
-                 * Heritage, exactly like the prototype's keyword rule. */
-                var keyword = new RegExp(CONFIG.resolver.keyword || 'archaeolog|archeolog|arkeolog', 'i');
-                var known = {};
-                (HERITAGE ? HERITAGE.parts : []).forEach(function (part) { if (part.name) known[part.name] = true; });
-                var parts = found.filter(function (node) {
-                    return keyword.test(node.title + ' ' + node.name) && !known[node.name];
-                }).sort(function (a, b) { return a.title.localeCompare(b.title); }).map(function (node) {
-                    return {
-                        id: 'heritage_archaeology_' + node.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase(),
-                        title: node.title,
-                        name: node.name
-                    };
-                });
+                var parts = [];
                 runtime.resolver.state = 'done';
                 writeResolverCache(names, parts);
                 applyResolved(names, parts);
@@ -1582,7 +1448,7 @@
             if (!entry) return;
             entry.parts.forEach(function (part) {
                 if (!part.layer || part.missingName) return;
-                if (part.leaf.kind === 'wmts' || part.leaf.kind === 'heritage-vector') return;
+                if (part.leaf.kind === 'wmts') return;
                 if (map && typeof map.hasLayer === 'function' && !map.hasLayer(part.layer)) return;
                 leaves.push({
                     name: part.leaf.name,
@@ -1867,7 +1733,6 @@
         GROUP_ROW_ID: GROUP_ROW_ID,
         MOUNT_ID: MOUNT_ID,
         COUNTRY: COUNTRY,
-        HERITAGE_ID: HERITAGE_ID,
         PANE_ID: PANE_ID,
         tileUrl: tileUrl,
         wmsRequestUrl: wmsRequestUrl,
